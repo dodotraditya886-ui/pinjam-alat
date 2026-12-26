@@ -1,0 +1,14 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinjam Alat</title>
+<style>body{margin:0;min-height:100vh;font:15px system-ui;color:#14131a;background:linear-gradient(#ffd2b0,#f2f2f0)}main{max-width:900px;margin:auto;padding:24px}h1{font-size:clamp(36px,7vw,60px);font-weight:600;line-height:1.05;max-width:9em}input{box-sizing:border-box;width:100%;padding:12px;border:0;border-radius:10px;font:inherit}nav{display:flex;gap:6px;overflow-x:auto;margin:20px 0}button{font:inherit;border:0;background:none;cursor:pointer}nav button[aria-pressed=true]{background:#fff;border-radius:20px;font-weight:700}#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px;background:#fff;border-radius:28px;padding:20px}article{aspect-ratio:2/3;border-radius:6px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-size:11px}b{font-size:19px;line-height:1.05}</style>
+<main><h1 id="h">Memuat alat</h1><input id="q" placeholder="Cari nama atau merek alat" aria-label="Cari alat"><nav id="n"></nav><div id="g"></div></main>
+<script>
+const warna=[['#f6d63b','#14131a'],['#f26b21','#14131a'],['#e9e6dc','#14131a'],['#17171c','#fff'],['#f23f55','#fff'],['#1677a8','#fff']];
+let books=[],tab='Semua';
+const el=(t,v)=>{const e=document.createElement(t);e.textContent=v;return e};
+function tampil(){
+n.replaceChildren(...['Semua',...new Set(books.map(b=>b.kategori))].map(k=>{const x=el('button',k+' '+books.filter(b=>k=='Semua'||b.kategori==k).length);x.setAttribute('aria-pressed',k==tab);x.onclick=()=>{tab=k;tampil()};return x}));
+g.replaceChildren(...books.filter(b=>(tab=='Semua'||b.kategori==tab)&&(b.judul+' '+b.penulis).toLowerCase().includes(q.value.toLowerCase())).map(b=>{const a=document.createElement('article');[a.style.background,a.style.color]=warna[b.id%warna.length];a.append(el('b',b.judul),el('span',b.penulis+', '+b.tahun+(b.dipinjam?' (dipinjam)':'')));a.title=b.sinopsis||'';return a}));
+}
+q.oninput=tampil;
+fetch('/api/katalog').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{books=d;h.textContent='Ada '+d.filter(b=>!b.dipinjam).length+' alat siap dipinjam';tampil()}).catch(()=>h.textContent='Katalog gagal dimuat. Pastikan server menyala.');
+</script>
